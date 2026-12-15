@@ -1,0 +1,34 @@
+{
+  "title": "HKEX social sentiment scraper input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "tickers": {
+      "title": "Tickers",
+      "type": "array",
+      "description": "List of objects: {ticker, code, keywords[]} — e.g. {\"ticker\":\"0700.HK\",\"code\":\"00700\",\"keywords\":[\"騰訊\",\"0700\"]}",
+      "editor": "json",
+      "prefill": [{"ticker": "0700.HK", "code": "00700", "keywords": ["騰訊", "0700"]}]
+    },
+    "days": {
+      "title": "Lookback days",
+      "type": "integer",
+      "description": "Only keep posts newer than this many days.",
+      "default": 10
+    },
+    "sources": {
+      "title": "Sources",
+      "type": "array",
+      "description": "Which social sources to scrape: lihkg, moomoo.",
+      "editor": "stringList",
+      "default": ["lihkg", "moomoo"]
+    },
+    "maxThreadsPerTicker": {
+      "title": "Max LIHKG threads per ticker",
+      "type": "integer",
+      "description": "Caps how many LIHKG threads are opened per ticker, to control compute cost.",
+      "default": 8
+    }
+  },
+  "required": ["tickers"]
+}

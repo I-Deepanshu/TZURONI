@@ -1,0 +1,15 @@
+{
+  "name": "hkex-social-sentiment-scraper",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node src/main.js"
+  },
+  "dependencies": {
+    "apify": "^3.2.6",
+    "crawlee": "^3.11.5",
+    "puppeteer": "*",
+    "got-scraping": "^4.0.6"
+  }
+}

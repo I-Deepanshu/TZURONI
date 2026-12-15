@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HKEX Social Sentiment & n+1 Price Forecast</title>
+<style>
+:root{color-scheme:light dark;--surface-1:#fff;--plane:#f9f9f9;--text-primary:#191919;
+--text-secondary:#666;--grid:#e7e7e7;--axis:#c2c2c2;--border:rgba(11,11,11,.10)}
+@media (prefers-color-scheme:dark){:root{--surface-1:#191919;--plane:#0b0b0b;
+--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#303030;--axis:#474747;
+--border:rgba(255,255,255,.10)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--plane);color:var(--text-primary);
+font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:26px;margin:0 0 4px} h2{font-size:17px;margin:34px 0 12px}
+.sub{color:var(--text-secondary);font-size:13px;margin-bottom:4px}
+.panel{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;
+padding:18px 20px;margin-bottom:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chead{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
+.ct{font-weight:650;font-size:16px} .cn{color:var(--text-secondary);font-size:12px}
+.cp{font-size:21px;font-weight:600} .cu{font-size:11px;color:var(--text-secondary)}
+.krow{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:12.5px;
+border-top:1px solid var(--grid)}
+.k{color:var(--text-secondary)} .v{text-align:right;font-variant-numeric:tabular-nums}
+.news{margin-top:8px;display:flex;flex-direction:column;gap:3px}
+.news a{font-size:11.5px;color:var(--text-secondary);text-decoration:none}
+.news a:hover{color:#257de0;text-decoration:underline}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.tile{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:13px 15px}
+.tl{font-size:11.5px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.04em}
+.tv{font-size:25px;font-weight:620;margin:3px 0} .ts{font-size:11.5px;color:var(--text-secondary)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:7px 9px;text-align:left;border-bottom:1px solid var(--grid)}
+th{color:var(--text-secondary);font-weight:600;font-size:11.5px;text-transform:uppercase}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+svg{width:100%;height:auto;display:block}
+.ylab{font-size:11.5px;fill:var(--text-primary)}
+.val{font-size:11.5px;fill:var(--text-secondary);font-variant-numeric:tabular-nums}
+.axlab{font-size:11px;fill:var(--text-secondary)}
+.axis{stroke:var(--axis);stroke-width:1}
+.empty{color:var(--text-secondary);font-size:12.5px;font-style:italic}
+.note{background:var(--surface-1);border-left:3px solid #fbb315;border-radius:0 8px 8px 0;
+padding:12px 15px;font-size:13px;margin:12px 0}
+.srcs{font-size:12px;color:var(--text-secondary)}
+</style></head><body><div class="wrap">
+<h1>HKEX — Social Sentiment & n+1 Price Forecast</h1>
+<div class="sub">Generated 2026-12-15 20:15 UTC · 0 social posts · 33 news articles ·
+sources: LIHKG 財經台 + Futu/Moomoo Community</div>
+
+<h2>Ranking by social mentions</h2>
+<div class="grid2">
+  <div class="panel"><div class="sub">Mentions in window</div><svg viewBox="0 0 640 166" role="img" aria-label="Social mentions by ticker">
+<text x="110" y="27" class="ylab" text-anchor="end">9988.HK</text><rect x="118" y="14" width="2.0" height="16" rx="4" fill="#257de0"><title>9988.HK — 0 mentions</title></rect><text x="128.0" y="27" class="val">0</text>
+<text x="110" y="57" class="ylab" text-anchor="end">1810.HK</text><rect x="118" y="44" width="2.0" height="16" rx="4" fill="#257de0"><title>1810.HK — 0 mentions</title></rect><text x="128.0" y="57" class="val">0</text>
+<text x="110" y="87" class="ylab" text-anchor="end">0700.HK</text><rect x="118" y="74" width="2.0" height="16" rx="4" fill="#257de0"><title>0700.HK — 0 mentions</title></rect><text x="128.0" y="87" class="val">0</text>
+<text x="110" y="117" class="ylab" text-anchor="end">3690.HK</text><rect x="118" y="104" width="2.0" height="16" rx="4" fill="#257de0"><title>3690.HK — 0 mentions</title></rect><text x="128.0" y="117" class="val">0</text>
+<text x="110" y="147" class="ylab" text-anchor="end">0005.HK</text><rect x="118" y="134" width="2.0" height="16" rx="4" fill="#257de0"><title>0005.HK — 0 mentions</title></rect><text x="128.0" y="147" class="val">0</text></svg></div>
+  <div class="panel"><div class="sub">Engagement-weighted sentiment</div><svg viewBox="0 0 640 184" role="img" aria-label="Sentiment score by ticker">
+<line x1="359.0" y1="8" x2="359.0" y2="158" class="axis"/>
+<text x="110" y="27" class="ylab" text-anchor="end">9988.HK</text><rect x="359.0" y="14" width="19.2" height="16" rx="4" fill="#257de0"><title>9988.HK — sentiment +0.083 (Neutral)</title></rect><text x="386.2" y="27" class="val" text-anchor="start">+0.08</text>
+<text x="110" y="57" class="ylab" text-anchor="end">1810.HK</text><rect x="359.0" y="44" width="19.2" height="16" rx="4" fill="#257de0"><title>1810.HK — sentiment +0.083 (Neutral)</title></rect><text x="386.2" y="57" class="val" text-anchor="start">+0.08</text>
+<text x="110" y="87" class="ylab" text-anchor="end">0700.HK</text><rect x="359.0" y="74" width="16.0" height="16" rx="4" fill="#257de0"><title>0700.HK — sentiment +0.069 (Neutral)</title></rect><text x="383.0" y="87" class="val" text-anchor="start">+0.07</text>
+<text x="110" y="117" class="ylab" text-anchor="end">3690.HK</text><rect x="359.0" y="104" width="3.6" height="16" rx="4" fill="#257de0"><title>3690.HK — sentiment +0.015 (Neutral)</title></rect><text x="370.6" y="117" class="val" text-anchor="start">+0.02</text>
+<text x="110" y="147" class="ylab" text-anchor="end">0005.HK</text><rect x="359.0" y="134" width="1.5" height="16" rx="4" fill="#257de0"><title>0005.HK — sentiment +0.000 (Neutral)</title></rect><text x="367.0" y="147" class="val" text-anchor="start">+0.00</text>
+<text x="359.0" y="180" class="axlab" text-anchor="middle">bearish ← 0 → bullish</text></svg></div>
+</div>
+
+<h2>Per-ticker detail</h2>
+<div class="cards">
+<div class="card">
+  <div class="chead"><div><div class="ct">9988.HK</div>
+    <div class="cn">Alibaba Group</div></div>
+    <div class="cp">85.20<span class="cu"> HKD</span></div></div>
+  <svg viewBox="0 0 300 92" role="img" aria-label="9988.HK close with n+1 forecast"><polyline points="10.0,20.6 16.5,23.6 23.0,39.6 29.5,38.5 36.1,38.1 42.6,40.5 49.1,35.7 55.6,42.8 62.1,40.4 68.6,34.3 75.1,34.1 81.6,31.4 88.2,10.0 94.7,20.6 101.2,21.3 107.7,28.9 114.2,31.4 120.7,48.6 127.2,56.8 133.7,57.8 140.3,69.6 146.8,70.1 153.3,82.0 159.8,74.9 166.3,75.7 172.8,77.8 179.3,80.4 185.8,77.1 192.4,62.5 198.9,60.7 205.4,64.9 211.9,66.5 218.4,67.8 224.9,73.9 231.4,71.9 237.9,68.8 244.5,68.8 251.0,70.0 257.5,72.3 264.0,70.3" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/><line x1="264.0" y1="70.3" x2="270" y2="70.3" stroke="#dc3c3d" stroke-width="2" stroke-dasharray="3 3"/><circle cx="270" cy="70.3" r="4.5" fill="#dc3c3d" stroke="var(--surface-1)" stroke-width="2"><title>9988.HK n+1 forecast 85.19</title></circle><text x="277" y="74.3" class="val" fill="#dc3c3d">85.2</text></svg>
+  <div class="krow"><span class="k">n+1 forecast</span>
+    <span class="v" style="color:#fbb315">▬ 85.19 (-0.01%)</span></div>
+  <div class="krow"><span class="k">Sentiment</span>
+    <span class="v">+0.083 · Neutral · 0 mentions</span></div>
+  <div class="krow"><span class="k">Position</span>
+    <span class="v">NO POSITION (thin data)</span></div>
+  <div class="krow"><span class="k">Support</span>
+    <span class="v">S1 84.5 · S2 83.8 · 60d low 79.5</span></div>
+  <div class="krow"><span class="k">Resistance</span>
+    <span class="v">R1 86.2 · R2 87.2 · 60d high 118.3</span></div>
+  <div class="news"><a href="http://stock.10jqka.com.cn/hks/20261215/c682915634.shtml" target="_blank" rel="noopener">阿里巴巴-W获南向资金连续3天净买入</a><a href="https://global.newspim.com/news/view/20261209000944" target="_blank" rel="noopener">[Hong Kong Stock] Alibaba Integrates Enterprise AI Units, Including Qwen Office and Di</a></div>
+</div>
+<div class="card">
+  <div class="chead"><div><div class="ct">1810.HK</div>
+    <div class="cn">Xiaomi Corporation</div></div>
+    <div class="cp">25.20<span class="cu"> HKD</span></div></div>
+  <svg viewBox="0 0 300 92" role="img" aria-label="1810.HK close with n+1 forecast"><polyline points="10.0,51.9 16.5,54.5 23.0,64.4 29.5,54.5 36.1,53.5 42.6,65.8 49.1,66.2 55.6,65.6 62.1,57.7 68.6,41.6 75.1,36.7 81.6,35.1 88.2,10.0 94.7,19.1 101.2,21.9 107.7,16.9 114.2,21.9 120.7,23.1 127.2,34.1 133.7,32.0 140.3,25.8 146.8,26.2 153.3,37.5 159.8,46.2 166.3,47.4 172.8,57.5 179.3,56.9 185.8,56.5 192.4,44.6 198.9,55.3 205.4,65.8 211.9,73.1 218.4,77.8 224.9,82.0 231.4,80.2 237.9,72.7 244.5,75.7 251.0,79.4 257.5,81.2 264.0,70.3" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/><line x1="264.0" y1="70.3" x2="270" y2="72.0" stroke="#dc3c3d" stroke-width="2" stroke-dasharray="3 3"/><circle cx="270" cy="72.0" r="4.5" fill="#dc3c3d" stroke="var(--surface-1)" stroke-width="2"><title>1810.HK n+1 forecast 25.03</title></circle><text x="277" y="76.0" class="val" fill="#dc3c3d">25.0</text></svg>
+  <div class="krow"><span class="k">n+1 forecast</span>
+    <span class="v" style="color:#dc3c3d">▼ 25.03 (-0.66%)</span></div>
+  <div class="krow"><span class="k">Sentiment</span>
+    <span class="v">+0.083 · Neutral · 0 mentions</span></div>
+  <div class="krow"><span class="k">Position</span>
+    <span class="v">NO POSITION (thin data)</span></div>
+  <div class="krow"><span class="k">Support</span>
+    <span class="v">S1 24.5 · S2 23.8 · 60d low 23.56</span></div>
+  <div class="krow"><span class="k">Resistance</span>
+    <span class="v">R1 25.72 · R2 26.24 · 60d high 31.74</span></div>
+  <div class="news"><a href="https://www.ad-hoc-news.de/boerse/news/unternehmensnachrichten/xiaomi-buyback-enters-second-day-as-beijing-s-ai-plus-push-lifts-tech-stocks/70672271" target="_blank" rel="noopener">Xiaomi Buyback Enters Second Day as Beijing&#x27;s AI Plus Push Lifts Tech Stocks</a><a href="https://www.ad-hoc-news.de/boerse/news/unternehmensnachrichten/xiaomi-buybacks-extend-into-second-day-as-goldman-flags-memory-costs/70671879" target="_blank" rel="noopener">Xiaomi Buybacks Extend Into Second Day as Goldman Flags Memory Costs</a></div>
+</div>
+<div class="card">
+  <div class="chead"><div><div class="ct">0700.HK</div>
+    <div class="cn">Tencent Holdings</div></div>
+    <div class="cp">351.20<span class="cu"> HKD</span></div></div>
+  <svg viewBox="0 0 300 92" role="img" aria-label="0700.HK close with n+1 forecast"><polyline points="10.0,25.0 16.5,37.5 23.0,46.0 29.5,43.3 36.1,43.0 42.6,43.9 49.1,42.1 55.6,49.6 62.1,45.1 68.6,38.6 75.1,34.9 81.6,31.6 88.2,10.0 94.7,18.0 101.2,19.0 107.7,19.5 114.2,25.6 120.7,33.7 127.2,42.8 133.7,40.0 140.3,50.8 146.8,53.2 153.3,71.5 159.8,74.8 166.3,74.8 172.8,76.6 179.3,79.8 185.8,77.0 192.4,68.8 198.9,63.4 205.4,70.3 211.9,74.0 218.4,76.5 224.9,82.0 231.4,78.4 237.9,70.8 244.5,72.1 251.0,70.8 257.5,72.4 264.0,69.4" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/><line x1="264.0" y1="69.4" x2="270" y2="69.6" stroke="#dc3c3d" stroke-width="2" stroke-dasharray="3 3"/><circle cx="270" cy="69.6" r="4.5" fill="#dc3c3d" stroke="var(--surface-1)" stroke-width="2"><title>0700.HK n+1 forecast 350.92</title></circle><text x="277" y="73.6" class="val" fill="#dc3c3d">350.9</text></svg>
+  <div class="krow"><span class="k">n+1 forecast</span>
+    <span class="v" style="color:#fbb315">▬ 350.92 (-0.08%)</span></div>
+  <div class="krow"><span class="k">Sentiment</span>
+    <span class="v">+0.069 · Neutral · 0 mentions</span></div>
+  <div class="krow"><span class="k">Position</span>
+    <span class="v">NO POSITION (thin data)</span></div>
+  <div class="krow"><span class="k">Support</span>
+    <span class="v">S1 348.333 · S2 345.467 · 60d low 333.0</span></div>
+  <div class="krow"><span class="k">Resistance</span>
+    <span class="v">R1 355.333 · R2 359.467 · 60d high 463.4</span></div>
+  <div class="news"><a href="https://gmteight.com/flash/detail/1619199" target="_blank" rel="noopener">GMT EIGHT - Latest - Morgan Stanley: Maintains &quot;Overweight&quot; rating on Tencent Holdings</a><a href="https://gmteight.com/flash/detail/1616238" target="_blank" rel="noopener">GMT EIGHT - Latest - Hong Kong Stock Movement | Tencent Holdings (00700.HK) Opens Near</a></div>
+</div>
+<div class="card">
+  <div class="chead"><div><div class="ct">3690.HK</div>
+    <div class="cn">Meituan</div></div>
+    <div class="cp">71.70<span class="cu"> HKD</span></div></div>
+  <svg viewBox="0 0 300 92" role="img" aria-label="3690.HK close with n+1 forecast"><polyline points="10.0,26.3 16.5,31.7 23.0,44.6 29.5,43.2 36.1,34.1 42.6,42.5 49.1,45.0 55.6,52.6 62.1,43.4 68.6,37.9 75.1,33.0 81.6,29.8 88.2,10.4 94.7,10.0 101.2,29.9 107.7,28.6 114.2,38.7 120.7,41.5 127.2,50.3 133.7,43.6 140.3,47.6 146.8,48.9 153.3,58.8 159.8,62.8 166.3,63.2 172.8,71.6 179.3,82.0 185.8,77.3 192.4,57.7 198.9,53.1 205.4,64.1 211.9,62.8 218.4,68.7 224.9,72.5 231.4,64.5 237.9,57.9 244.5,60.2 251.0,58.1 257.5,42.3 264.0,43.1" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/><line x1="264.0" y1="43.1" x2="270" y2="43.7" stroke="#dc3c3d" stroke-width="2" stroke-dasharray="3 3"/><circle cx="270" cy="43.7" r="4.5" fill="#dc3c3d" stroke="var(--surface-1)" stroke-width="2"><title>3690.HK n+1 forecast 71.54</title></circle><text x="277" y="47.7" class="val" fill="#dc3c3d">71.5</text></svg>
+  <div class="krow"><span class="k">n+1 forecast</span>
+    <span class="v" style="color:#dc3c3d">▼ 71.54 (-0.22%)</span></div>
+  <div class="krow"><span class="k">Sentiment</span>
+    <span class="v">+0.015 · Neutral · 0 mentions</span></div>
+  <div class="krow"><span class="k">Position</span>
+    <span class="v">NO POSITION (thin data)</span></div>
+  <div class="krow"><span class="k">Support</span>
+    <span class="v">S1 70.833 · S2 69.967 · 60d low 61.05</span></div>
+  <div class="krow"><span class="k">Resistance</span>
+    <span class="v">R1 72.983 · R2 74.267 · 60d high 83.0</span></div>
+  <div class="news"><a href="https://gmteight.com/flash/detail/1573888" target="_blank" rel="noopener">GMT EIGHT - Latest - Hong Kong Stock Movement | Meituan-W (03690.HK) rises nearly 5%; </a><a href="https://gmteight.com/flash/detail/1598545" target="_blank" rel="noopener">GMT EIGHT - Latest -</a></div>
+</div>
+<div class="card">
+  <div class="chead"><div><div class="ct">0005.HK</div>
+    <div class="cn">HSBC Holdings</div></div>
+    <div class="cp">123.20<span class="cu"> HKD</span></div></div>
+  <svg viewBox="0 0 300 92" role="img" aria-label="0005.HK close with n+1 forecast"><polyline points="10.0,13.5 16.5,10.0 23.0,15.7 29.5,20.5 36.1,21.5 42.6,46.6 49.1,42.5 55.6,42.8 62.1,42.2 68.6,48.5 75.1,47.3 81.6,39.9 88.2,25.0 94.7,36.4 101.2,37.1 107.7,18.0 114.2,23.4 120.7,26.2 127.2,28.8 133.7,26.9 140.3,33.3 146.8,41.2 153.3,49.8 159.8,62.9 166.3,61.6 172.8,58.4 179.3,64.8 185.8,65.4 192.4,60.7 198.9,58.7 205.4,60.7 211.9,57.8 218.4,53.3 224.9,62.9 231.4,65.1 237.9,63.5 244.5,68.3 251.0,67.0 257.5,81.4 264.0,82.0" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/><line x1="264.0" y1="82.0" x2="270" y2="81.9" stroke="#0aac23" stroke-width="2" stroke-dasharray="3 3"/><circle cx="270" cy="81.9" r="4.5" fill="#0aac23" stroke="var(--surface-1)" stroke-width="2"><title>0005.HK n+1 forecast 123.22</title></circle><text x="277" y="85.9" class="val" fill="#0aac23">123.2</text></svg>
+  <div class="krow"><span class="k">n+1 forecast</span>
+    <span class="v" style="color:#fbb315">▬ 123.22 (+0.02%)</span></div>
+  <div class="krow"><span class="k">Sentiment</span>
+    <span class="v">+0.000 · Neutral · 0 mentions</span></div>
+  <div class="krow"><span class="k">Position</span>
+    <span class="v">NO POSITION (thin data)</span></div>
+  <div class="krow"><span class="k">Support</span>
+    <span class="v">S1 122.1 · S2 121.0 · 60d low 122.1</span></div>
+  <div class="krow"><span class="k">Resistance</span>
+    <span class="v">R1 124.3 · R2 125.4 · 60d high 164.2</span></div>
+  <div class="news"><a href="https://gmteight.com/flash/detail/1616496" target="_blank" rel="noopener">GMT EIGHT - Latest - Hong Kong Stocks Movement | Hong Kong banking stocks fall collect</a><a href="http://www.gmt8press.com/flash/detail/1542977" target="_blank" rel="noopener">GMT EIGHT - Latest - Hong Kong Stocks Movement | Hong Kong banking stocks rose in late</a></div>
+</div></div>
+
+<h2>Out-of-sample validation</h2>
+<div class="tiles"><div class="tile"><div class="tl">OOS samples</div><div class="tv">645</div><div class="ts">expanding walk-forward</div></div><div class="tile"><div class="tl">Directional accuracy</div><div class="tv" style="color:#dc3c3d">47.3%</div><div class="ts">50% = coin flip</div></div><div class="tile"><div class="tl">MAE</div><div class="tv" style="color:#dc3c3d">195 bps</div><div class="ts">baseline 192 bps</div></div><div class="tile"><div class="tl">Information coeff.</div><div class="tv" style="color:#dc3c3d">-0.124</div><div class="ts">corr(pred, actual)</div></div></div>
+<div class="note"><strong>Verdict: Does NOT beat a zero-return baseline.</strong> Validation is an expanding
+walk-forward: every fold trains only on dates strictly earlier than the dates it is
+scored on, so no future information leaks in. Next-day equity returns are close to a
+random walk; a model that fails to beat the zero-return baseline is the expected,
+honest result rather than a bug.</div>
+<div class="panel"><div class="sub">Predicted vs actual next-day return — green = correct direction</div>
+<svg viewBox="0 0 420 300" role="img" aria-label="Predicted vs actual next-day return">
+<line x1="34" y1="150.0" x2="386" y2="150.0" class="axis"/>
+<line x1="210.0" y1="34" x2="210.0" y2="266" class="axis"/>
+<line x1="34" y1="266" x2="386" y2="34" stroke="#c2c2c2" stroke-width="1" stroke-dasharray="4 4"/>
+<circle cx="208.5" cy="140.6" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred -0.10% / actual +0.99%</title></circle>
+<circle cx="204.2" cy="161.3" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred -0.40% / actual -1.19%</title></circle>
+<circle cx="209.5" cy="143.7" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0005.HK pred -0.04% / actual +0.67%</title></circle>
+<circle cx="209.9" cy="155.3" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred -0.01% / actual -0.56%</title></circle>
+<circle cx="209.5" cy="158.7" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred -0.03% / actual -0.92%</title></circle>
+<circle cx="207.3" cy="164.6" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>1810.HK pred -0.19% / actual -1.54%</title></circle>
+<circle cx="208.9" cy="104.3" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred -0.07% / actual +4.81%</title></circle>
+<circle cx="209.3" cy="138.2" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0005.HK pred -0.05% / actual +1.25%</title></circle>
+<circle cx="212.9" cy="145.3" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>3690.HK pred +0.20% / actual +0.49%</title></circle>
+<circle cx="209.0" cy="168.7" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>9988.HK pred -0.07% / actual -1.97%</title></circle>
+<circle cx="210.3" cy="155.5" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred +0.02% / actual -0.58%</title></circle>
+<circle cx="206.8" cy="172.1" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>3690.HK pred -0.22% / actual -2.33%</title></circle>
+<circle cx="220.1" cy="112.9" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>9988.HK pred +0.70% / actual +3.91%</title></circle>
+<circle cx="210.4" cy="142.8" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred +0.03% / actual +0.76%</title></circle>
+<circle cx="207.5" cy="152.7" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>9988.HK pred -0.17% / actual -0.29%</title></circle>
+<circle cx="210.6" cy="144.1" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred +0.04% / actual +0.62%</title></circle>
+<circle cx="211.8" cy="146.4" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>9988.HK pred +0.12% / actual +0.38%</title></circle>
+<circle cx="210.1" cy="157.0" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred +0.01% / actual -0.74%</title></circle>
+<circle cx="210.5" cy="134.1" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred +0.03% / actual +1.68%</title></circle>
+<circle cx="208.5" cy="150.0" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>3690.HK pred -0.11% / actual +0.00%</title></circle>
+<circle cx="215.2" cy="177.3" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred +0.36% / actual -2.87%</title></circle>
+<circle cx="208.5" cy="155.1" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred -0.10% / actual -0.54%</title></circle>
+<circle cx="210.4" cy="128.5" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred +0.02% / actual +2.26%</title></circle>
+<circle cx="205.1" cy="66.1" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred -0.34% / actual +8.83%</title></circle>
+<circle cx="203.4" cy="134.9" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred -0.46% / actual +1.59%</title></circle>
+<circle cx="209.2" cy="128.6" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred -0.05% / actual +2.26%</title></circle>
+<circle cx="211.9" cy="139.9" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred +0.13% / actual +1.07%</title></circle>
+<circle cx="212.6" cy="147.5" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>9988.HK pred +0.18% / actual +0.26%</title></circle>
+<circle cx="209.6" cy="109.2" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0700.HK pred -0.03% / actual +4.29%</title></circle>
+<circle cx="209.8" cy="121.4" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0700.HK pred -0.02% / actual +3.01%</title></circle>
+<circle cx="218.4" cy="173.1" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred +0.58% / actual -2.44%</title></circle>
+<circle cx="207.9" cy="108.5" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0005.HK pred -0.15% / actual +4.37%</title></circle>
+<circle cx="203.8" cy="133.2" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred -0.43% / actual +1.77%</title></circle>
+<circle cx="210.6" cy="134.7" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>9988.HK pred +0.04% / actual +1.61%</title></circle>
+<circle cx="210.0" cy="145.6" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>3690.HK pred +0.00% / actual +0.47%</title></circle>
+<circle cx="210.4" cy="151.4" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred +0.02% / actual -0.15%</title></circle>
+<circle cx="206.7" cy="141.0" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0700.HK pred -0.23% / actual +0.94%</title></circle>
+<circle cx="209.1" cy="125.4" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred -0.06% / actual +2.59%</title></circle>
+<circle cx="208.8" cy="156.0" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred -0.08% / actual -0.63%</title></circle>
+<circle cx="211.5" cy="115.0" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>9988.HK pred +0.11% / actual +3.68%</title></circle>
+<circle cx="209.9" cy="183.4" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred -0.00% / actual -3.52%</title></circle>
+<circle cx="204.6" cy="133.1" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred -0.38% / actual +1.78%</title></circle>
+<circle cx="210.6" cy="159.0" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred +0.04% / actual -0.94%</title></circle>
+<circle cx="210.2" cy="185.2" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred +0.02% / actual -3.71%</title></circle>
+<circle cx="199.6" cy="188.7" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>3690.HK pred -0.72% / actual -4.07%</title></circle>
+<circle cx="208.0" cy="150.0" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>1810.HK pred -0.14% / actual +0.00%</title></circle>
+<circle cx="210.6" cy="147.2" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred +0.04% / actual +0.30%</title></circle>
+<circle cx="213.8" cy="182.9" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred +0.26% / actual -3.46%</title></circle>
+<circle cx="210.3" cy="185.2" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred +0.02% / actual -3.71%</title></circle>
+<circle cx="209.1" cy="120.4" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred -0.06% / actual +3.12%</title></circle>
+<circle cx="218.2" cy="117.9" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred +0.57% / actual +3.38%</title></circle>
+<circle cx="210.5" cy="131.6" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred +0.04% / actual +1.93%</title></circle>
+<circle cx="209.9" cy="145.7" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0700.HK pred -0.01% / actual +0.45%</title></circle>
+<circle cx="206.5" cy="130.8" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred -0.25% / actual +2.03%</title></circle>
+<circle cx="210.3" cy="138.3" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>9988.HK pred +0.02% / actual +1.23%</title></circle>
+<circle cx="209.7" cy="148.5" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred -0.02% / actual +0.15%</title></circle>
+<circle cx="208.0" cy="136.7" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0700.HK pred -0.14% / actual +1.40%</title></circle>
+<circle cx="194.9" cy="151.5" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>9988.HK pred -1.05% / actual -0.16%</title></circle>
+<circle cx="206.6" cy="130.0" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0005.HK pred -0.24% / actual +2.10%</title></circle>
+<circle cx="206.5" cy="139.3" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred -0.25% / actual +1.12%</title></circle>
+<circle cx="205.4" cy="147.8" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0700.HK pred -0.32% / actual +0.23%</title></circle>
+<circle cx="219.3" cy="176.6" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred +0.65% / actual -2.80%</title></circle>
+<circle cx="221.5" cy="175.2" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred +0.80% / actual -2.66%</title></circle>
+<circle cx="212.1" cy="164.1" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred +0.15% / actual -1.49%</title></circle>
+<circle cx="211.4" cy="139.7" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred +0.09% / actual +1.08%</title></circle>
+<circle cx="207.6" cy="128.7" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0700.HK pred -0.17% / actual +2.24%</title></circle>
+<circle cx="209.3" cy="142.3" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0005.HK pred -0.05% / actual +0.81%</title></circle>
+<circle cx="210.0" cy="141.1" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0700.HK pred -0.00% / actual +0.94%</title></circle>
+<circle cx="207.6" cy="126.5" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred -0.17% / actual +2.47%</title></circle>
+<circle cx="216.4" cy="157.8" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred +0.44% / actual -0.82%</title></circle>
+<circle cx="209.5" cy="181.5" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>3690.HK pred -0.04% / actual -3.31%</title></circle>
+<circle cx="211.8" cy="159.4" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred +0.12% / actual -0.99%</title></circle>
+<circle cx="210.2" cy="202.8" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0005.HK pred +0.02% / actual -5.56%</title></circle>
+<circle cx="210.3" cy="176.8" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred +0.02% / actual -2.82%</title></circle>
+<circle cx="206.4" cy="174.3" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred -0.25% / actual -2.56%</title></circle>
+<circle cx="207.3" cy="152.4" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>3690.HK pred -0.19% / actual -0.26%</title></circle>
+<circle cx="211.4" cy="159.2" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred +0.10% / actual -0.97%</title></circle>
+<circle cx="208.6" cy="124.8" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred -0.10% / actual +2.65%</title></circle>
+<circle cx="209.2" cy="158.8" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred -0.06% / actual -0.93%</title></circle>
+<circle cx="206.4" cy="80.3" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred -0.25% / actual +7.34%</title></circle>
+<circle cx="207.3" cy="141.4" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred -0.19% / actual +0.91%</title></circle>
+<circle cx="208.4" cy="175.1" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred -0.11% / actual -2.64%</title></circle>
+<circle cx="208.1" cy="174.3" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>1810.HK pred -0.13% / actual -2.56%</title></circle>
+<circle cx="208.4" cy="173.1" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>1810.HK pred -0.11% / actual -2.43%</title></circle>
+<circle cx="214.7" cy="130.6" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred +0.33% / actual +2.04%</title></circle>
+<circle cx="206.1" cy="186.9" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>1810.HK pred -0.27% / actual -3.88%</title></circle>
+<circle cx="206.4" cy="139.0" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0700.HK pred -0.25% / actual +1.16%</title></circle>
+<circle cx="204.3" cy="132.6" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred -0.40% / actual +1.83%</title></circle>
+<circle cx="203.6" cy="175.6" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>1810.HK pred -0.44% / actual -2.70%</title></circle>
+<circle cx="203.7" cy="139.4" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred -0.44% / actual +1.12%</title></circle>
+<circle cx="210.6" cy="145.6" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>3690.HK pred +0.04% / actual +0.47%</title></circle>
+<circle cx="219.7" cy="179.2" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred +0.67% / actual -3.07%</title></circle>
+<circle cx="204.9" cy="89.8" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred -0.35% / actual +6.34%</title></circle>
+<circle cx="209.5" cy="145.8" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0005.HK pred -0.03% / actual +0.45%</title></circle>
+<circle cx="207.5" cy="102.3" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0700.HK pred -0.17% / actual +5.02%</title></circle>
+<circle cx="211.1" cy="177.4" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred +0.07% / actual -2.88%</title></circle>
+<circle cx="216.4" cy="145.7" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>9988.HK pred +0.45% / actual +0.45%</title></circle>
+<circle cx="190.7" cy="118.1" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred -1.34% / actual +3.36%</title></circle>
+<circle cx="209.9" cy="143.9" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred -0.00% / actual +0.64%</title></circle>
+<circle cx="217.5" cy="201.0" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred +0.52% / actual -5.37%</title></circle>
+<circle cx="207.1" cy="184.0" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>9988.HK pred -0.20% / actual -3.58%</title></circle>
+<circle cx="207.4" cy="161.7" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred -0.18% / actual -1.23%</title></circle>
+<circle cx="196.1" cy="143.6" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0005.HK pred -0.96% / actual +0.68%</title></circle>
+<circle cx="203.7" cy="185.8" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>3690.HK pred -0.43% / actual -3.77%</title></circle>
+<circle cx="209.4" cy="134.1" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0005.HK pred -0.04% / actual +1.67%</title></circle>
+<circle cx="213.0" cy="163.2" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred +0.21% / actual -1.39%</title></circle>
+<circle cx="206.3" cy="149.0" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred -0.25% / actual +0.10%</title></circle>
+<circle cx="208.9" cy="143.5" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0005.HK pred -0.08% / actual +0.69%</title></circle>
+<circle cx="207.6" cy="158.4" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>3690.HK pred -0.17% / actual -0.88%</title></circle>
+<circle cx="210.6" cy="142.5" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred +0.04% / actual +0.79%</title></circle>
+<circle cx="210.6" cy="176.7" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred +0.04% / actual -2.81%</title></circle>
+<circle cx="210.7" cy="174.2" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred +0.05% / actual -2.55%</title></circle>
+<circle cx="206.8" cy="106.9" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred -0.22% / actual +4.54%</title></circle>
+<circle cx="211.0" cy="132.8" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>1810.HK pred +0.07% / actual +1.81%</title></circle>
+<circle cx="206.4" cy="167.6" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>9988.HK pred -0.25% / actual -1.85%</title></circle>
+<circle cx="211.1" cy="145.1" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>3690.HK pred +0.07% / actual +0.52%</title></circle>
+<circle cx="209.9" cy="186.5" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>1810.HK pred -0.00% / actual -3.84%</title></circle>
+<circle cx="210.8" cy="145.9" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred +0.05% / actual +0.43%</title></circle>
+<circle cx="207.3" cy="145.1" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0700.HK pred -0.19% / actual +0.52%</title></circle>
+<circle cx="211.5" cy="138.2" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>1810.HK pred +0.11% / actual +1.24%</title></circle>
+<circle cx="209.7" cy="158.7" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>3690.HK pred -0.02% / actual -0.92%</title></circle>
+<circle cx="204.7" cy="212.0" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>3690.HK pred -0.37% / actual -6.53%</title></circle>
+<circle cx="197.6" cy="157.0" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred -0.86% / actual -0.74%</title></circle>
+<circle cx="199.1" cy="148.8" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred -0.76% / actual +0.12%</title></circle>
+<circle cx="201.6" cy="124.8" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred -0.58% / actual +2.65%</title></circle>
+<circle cx="211.5" cy="158.5" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0700.HK pred +0.10% / actual -0.90%</title></circle>
+<circle cx="206.7" cy="137.9" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0700.HK pred -0.23% / actual +1.27%</title></circle>
+<circle cx="210.4" cy="181.4" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred +0.02% / actual -3.30%</title></circle>
+<circle cx="201.2" cy="202.7" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>1810.HK pred -0.61% / actual -5.55%</title></circle>
+<circle cx="212.4" cy="147.8" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>1810.HK pred +0.17% / actual +0.23%</title></circle>
+<circle cx="209.5" cy="161.0" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred -0.04% / actual -1.16%</title></circle>
+<circle cx="210.1" cy="140.0" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred +0.01% / actual +1.05%</title></circle>
+<circle cx="212.1" cy="192.4" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0700.HK pred +0.14% / actual -4.46%</title></circle>
+<circle cx="203.8" cy="167.3" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>3690.HK pred -0.43% / actual -1.82%</title></circle>
+<circle cx="210.9" cy="161.1" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred +0.06% / actual -1.17%</title></circle>
+<circle cx="219.0" cy="125.2" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>9988.HK pred +0.62% / actual +2.61%</title></circle>
+<circle cx="210.5" cy="121.2" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>1810.HK pred +0.04% / actual +3.03%</title></circle>
+<circle cx="209.7" cy="112.0" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred -0.02% / actual +4.00%</title></circle>
+<circle cx="209.5" cy="180.5" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred -0.04% / actual -3.21%</title></circle>
+<circle cx="209.2" cy="154.0" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>9988.HK pred -0.05% / actual -0.42%</title></circle>
+<circle cx="200.3" cy="34.0" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred -0.67% / actual +12.21%</title></circle>
+<circle cx="209.5" cy="171.6" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred -0.04% / actual -2.27%</title></circle>
+<circle cx="211.1" cy="148.1" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred +0.08% / actual +0.20%</title></circle>
+<circle cx="207.8" cy="167.0" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred -0.15% / actual -1.79%</title></circle>
+<circle cx="211.7" cy="159.8" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred +0.12% / actual -1.03%</title></circle>
+<circle cx="208.0" cy="107.2" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred -0.14% / actual +4.51%</title></circle>
+<circle cx="210.2" cy="153.1" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0700.HK pred +0.01% / actual -0.32%</title></circle>
+<circle cx="204.6" cy="158.2" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred -0.37% / actual -0.86%</title></circle>
+<circle cx="213.6" cy="167.3" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred +0.25% / actual -1.82%</title></circle>
+<circle cx="208.5" cy="156.0" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred -0.11% / actual -0.63%</title></circle>
+<circle cx="208.8" cy="183.0" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>1810.HK pred -0.08% / actual -3.48%</title></circle>
+<circle cx="208.3" cy="133.7" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0005.HK pred -0.12% / actual +1.72%</title></circle>
+<circle cx="207.7" cy="169.9" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>3690.HK pred -0.16% / actual -2.09%</title></circle>
+<circle cx="210.5" cy="163.1" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred +0.04% / actual -1.38%</title></circle>
+<circle cx="201.1" cy="170.3" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>3690.HK pred -0.62% / actual -2.14%</title></circle>
+<circle cx="211.3" cy="161.7" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0700.HK pred +0.09% / actual -1.23%</title></circle>
+<circle cx="207.9" cy="133.1" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred -0.15% / actual +1.78%</title></circle>
+<circle cx="209.1" cy="154.0" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred -0.06% / actual -0.42%</title></circle>
+<circle cx="211.1" cy="156.5" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0700.HK pred +0.08% / actual -0.68%</title></circle>
+<circle cx="197.2" cy="59.5" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred -0.89% / actual +9.52%</title></circle>
+<circle cx="213.2" cy="158.1" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0700.HK pred +0.22% / actual -0.85%</title></circle>
+<circle cx="210.0" cy="124.8" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred -0.00% / actual +2.66%</title></circle>
+<circle cx="202.9" cy="127.7" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred -0.49% / actual +2.35%</title></circle>
+<circle cx="211.1" cy="139.0" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>1810.HK pred +0.08% / actual +1.16%</title></circle>
+<circle cx="208.5" cy="150.0" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred -0.10% / actual +0.00%</title></circle>
+<circle cx="202.0" cy="219.2" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>1810.HK pred -0.56% / actual -7.28%</title></circle>
+<circle cx="208.2" cy="150.6" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred -0.12% / actual -0.06%</title></circle>
+<circle cx="209.5" cy="162.8" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred -0.04% / actual -1.35%</title></circle>
+<circle cx="208.0" cy="144.8" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0700.HK pred -0.14% / actual +0.54%</title></circle>
+<circle cx="210.4" cy="169.1" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred +0.03% / actual -2.01%</title></circle>
+<circle cx="209.4" cy="144.9" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0700.HK pred -0.04% / actual +0.54%</title></circle>
+<circle cx="210.0" cy="162.9" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred -0.00% / actual -1.36%</title></circle>
+<circle cx="208.7" cy="139.8" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0005.HK pred -0.09% / actual +1.07%</title></circle>
+<circle cx="206.8" cy="153.2" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred -0.22% / actual -0.33%</title></circle>
+<circle cx="208.6" cy="126.0" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred -0.10% / actual +2.52%</title></circle>
+<circle cx="207.4" cy="117.3" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0005.HK pred -0.18% / actual +3.45%</title></circle>
+<circle cx="208.1" cy="163.8" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>9988.HK pred -0.13% / actual -1.45%</title></circle>
+<circle cx="209.7" cy="146.7" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred -0.02% / actual +0.35%</title></circle>
+<circle cx="210.1" cy="139.3" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred +0.01% / actual +1.13%</title></circle>
+<circle cx="203.5" cy="119.6" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred -0.45% / actual +3.20%</title></circle>
+<circle cx="196.5" cy="175.0" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>1810.HK pred -0.93% / actual -2.63%</title></circle>
+<circle cx="208.4" cy="105.8" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred -0.11% / actual +4.65%</title></circle>
+<circle cx="203.8" cy="142.5" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred -0.43% / actual +0.79%</title></circle>
+<circle cx="210.2" cy="159.7" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred +0.01% / actual -1.02%</title></circle>
+<circle cx="203.2" cy="146.4" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred -0.47% / actual +0.38%</title></circle>
+<circle cx="178.6" cy="161.3" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>1810.HK pred -2.18% / actual -1.19%</title></circle>
+<circle cx="210.1" cy="120.2" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>1810.HK pred +0.00% / actual +3.14%</title></circle>
+<circle cx="210.0" cy="152.0" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0005.HK pred +0.00% / actual -0.21%</title></circle>
+<circle cx="212.3" cy="131.8" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>9988.HK pred +0.16% / actual +1.92%</title></circle>
+<circle cx="208.2" cy="158.6" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>3690.HK pred -0.13% / actual -0.91%</title></circle>
+<circle cx="177.3" cy="145.6" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred -2.27% / actual +0.47%</title></circle>
+<circle cx="211.4" cy="179.2" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0005.HK pred +0.10% / actual -3.08%</title></circle>
+<circle cx="211.1" cy="167.1" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0005.HK pred +0.08% / actual -1.81%</title></circle>
+<circle cx="209.4" cy="147.4" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred -0.04% / actual +0.27%</title></circle>
+<circle cx="193.1" cy="130.7" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0700.HK pred -1.17% / actual +2.04%</title></circle>
+<circle cx="208.9" cy="148.0" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred -0.07% / actual +0.21%</title></circle>
+<circle cx="207.6" cy="155.5" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>9988.HK pred -0.16% / actual -0.58%</title></circle>
+<circle cx="207.2" cy="146.5" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred -0.19% / actual +0.37%</title></circle>
+<circle cx="206.7" cy="163.3" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>3690.HK pred -0.23% / actual -1.40%</title></circle>
+<circle cx="207.3" cy="153.2" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred -0.19% / actual -0.34%</title></circle>
+<circle cx="209.6" cy="159.9" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>9988.HK pred -0.03% / actual -1.04%</title></circle>
+<circle cx="209.1" cy="166.8" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred -0.06% / actual -1.77%</title></circle>
+<circle cx="197.5" cy="177.9" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>1810.HK pred -0.86% / actual -2.94%</title></circle>
+<circle cx="208.2" cy="134.2" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred -0.13% / actual +1.66%</title></circle>
+<circle cx="210.4" cy="170.0" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred +0.02% / actual -2.11%</title></circle>
+<circle cx="210.8" cy="150.9" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred +0.05% / actual -0.09%</title></circle>
+<circle cx="204.7" cy="159.1" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>3690.HK pred -0.37% / actual -0.95%</title></circle>
+<circle cx="211.8" cy="177.5" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0700.HK pred +0.12% / actual -2.89%</title></circle>
+<circle cx="207.7" cy="131.0" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0005.HK pred -0.16% / actual +2.00%</title></circle>
+<circle cx="213.1" cy="124.0" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred +0.22% / actual +2.74%</title></circle>
+<circle cx="209.1" cy="148.8" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0005.HK pred -0.06% / actual +0.13%</title></circle>
+<circle cx="206.3" cy="117.4" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred -0.26% / actual +3.43%</title></circle>
+<circle cx="207.7" cy="183.0" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>3690.HK pred -0.16% / actual -3.47%</title></circle>
+<circle cx="195.1" cy="147.6" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred -1.03% / actual +0.25%</title></circle>
+<circle cx="208.8" cy="135.7" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred -0.09% / actual +1.50%</title></circle>
+<circle cx="206.4" cy="155.4" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred -0.25% / actual -0.56%</title></circle>
+<circle cx="208.2" cy="170.9" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred -0.13% / actual -2.20%</title></circle>
+<circle cx="206.6" cy="121.3" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred -0.23% / actual +3.02%</title></circle>
+<circle cx="209.7" cy="134.9" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0700.HK pred -0.02% / actual +1.59%</title></circle>
+<circle cx="210.6" cy="148.6" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>1810.HK pred +0.04% / actual +0.15%</title></circle>
+<circle cx="210.0" cy="156.5" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred -0.00% / actual -0.68%</title></circle>
+<circle cx="209.3" cy="159.4" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred -0.05% / actual -0.99%</title></circle>
+<circle cx="211.2" cy="131.4" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>9988.HK pred +0.08% / actual +1.96%</title></circle>
+<circle cx="207.2" cy="151.4" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred -0.20% / actual -0.14%</title></circle>
+<circle cx="211.5" cy="140.8" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred +0.10% / actual +0.97%</title></circle>
+<circle cx="209.6" cy="160.2" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>3690.HK pred -0.03% / actual -1.07%</title></circle>
+<circle cx="205.0" cy="83.4" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred -0.35% / actual +7.01%</title></circle>
+<circle cx="210.5" cy="171.0" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred +0.04% / actual -2.21%</title></circle>
+<circle cx="209.0" cy="128.6" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0005.HK pred -0.07% / actual +2.25%</title></circle>
+<circle cx="202.5" cy="145.7" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred -0.52% / actual +0.45%</title></circle>
+<circle cx="211.4" cy="154.1" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred +0.10% / actual -0.44%</title></circle>
+<circle cx="206.3" cy="137.0" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0005.HK pred -0.25% / actual +1.37%</title></circle>
+<circle cx="211.5" cy="159.6" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred +0.10% / actual -1.01%</title></circle>
+<circle cx="208.4" cy="185.6" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>1810.HK pred -0.11% / actual -3.75%</title></circle>
+<circle cx="209.1" cy="154.7" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred -0.06% / actual -0.49%</title></circle>
+<circle cx="206.1" cy="157.6" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>3690.HK pred -0.27% / actual -0.80%</title></circle>
+<circle cx="206.8" cy="146.9" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred -0.22% / actual +0.33%</title></circle>
+<circle cx="207.3" cy="140.0" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred -0.19% / actual +1.05%</title></circle>
+<circle cx="211.3" cy="150.6" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred +0.09% / actual -0.07%</title></circle>
+<circle cx="217.7" cy="127.9" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>3690.HK pred +0.53% / actual +2.33%</title></circle>
+<circle cx="203.7" cy="119.9" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred -0.44% / actual +3.17%</title></circle>
+<circle cx="208.4" cy="149.4" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0005.HK pred -0.11% / actual +0.06%</title></circle>
+<circle cx="211.9" cy="140.9" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>9988.HK pred +0.13% / actual +0.96%</title></circle>
+<circle cx="209.7" cy="119.1" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0700.HK pred -0.02% / actual +3.26%</title></circle>
+<circle cx="201.9" cy="145.4" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred -0.56% / actual +0.48%</title></circle>
+<circle cx="209.0" cy="139.6" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred -0.07% / actual +1.09%</title></circle>
+<circle cx="208.6" cy="143.0" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0700.HK pred -0.10% / actual +0.73%</title></circle>
+<circle cx="208.3" cy="145.6" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0005.HK pred -0.12% / actual +0.46%</title></circle>
+<circle cx="205.7" cy="134.8" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred -0.30% / actual +1.60%</title></circle>
+<circle cx="209.2" cy="168.0" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred -0.06% / actual -1.90%</title></circle>
+<circle cx="208.8" cy="99.8" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred -0.08% / actual +5.28%</title></circle>
+<circle cx="208.2" cy="134.8" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred -0.13% / actual +1.60%</title></circle>
+<circle cx="203.1" cy="177.6" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>9988.HK pred -0.48% / actual -2.91%</title></circle>
+<circle cx="210.1" cy="164.5" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0005.HK pred +0.00% / actual -1.53%</title></circle>
+<circle cx="208.3" cy="151.2" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred -0.12% / actual -0.12%</title></circle>
+<circle cx="211.1" cy="159.5" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred +0.07% / actual -1.00%</title></circle>
+<circle cx="207.6" cy="168.6" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred -0.16% / actual -1.96%</title></circle>
+<circle cx="211.9" cy="212.2" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0700.HK pred +0.13% / actual -6.55%</title></circle>
+<circle cx="206.7" cy="146.0" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred -0.23% / actual +0.42%</title></circle>
+<circle cx="206.7" cy="163.1" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>1810.HK pred -0.23% / actual -1.38%</title></circle>
+<circle cx="209.6" cy="150.7" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred -0.03% / actual -0.07%</title></circle>
+<circle cx="207.1" cy="177.1" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>3690.HK pred -0.20% / actual -2.85%</title></circle>
+<circle cx="206.6" cy="85.6" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred -0.24% / actual +6.78%</title></circle>
+<circle cx="207.2" cy="152.9" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred -0.19% / actual -0.31%</title></circle>
+<circle cx="214.4" cy="170.0" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred +0.31% / actual -2.10%</title></circle>
+<circle cx="213.7" cy="151.5" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred +0.25% / actual -0.16%</title></circle>
+<circle cx="208.7" cy="150.0" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred -0.09% / actual +0.00%</title></circle>
+<circle cx="208.5" cy="162.6" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred -0.11% / actual -1.32%</title></circle>
+<circle cx="210.3" cy="188.4" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0700.HK pred +0.02% / actual -4.04%</title></circle>
+<circle cx="211.3" cy="153.8" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred +0.09% / actual -0.40%</title></circle>
+<circle cx="210.8" cy="141.1" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred +0.05% / actual +0.94%</title></circle>
+<circle cx="201.4" cy="162.1" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>3690.HK pred -0.60% / actual -1.27%</title></circle>
+<circle cx="209.9" cy="147.0" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0005.HK pred -0.01% / actual +0.31%</title></circle>
+<circle cx="206.4" cy="167.1" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred -0.25% / actual -1.80%</title></circle>
+<circle cx="209.0" cy="119.4" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0700.HK pred -0.07% / actual +3.23%</title></circle>
+<circle cx="209.3" cy="201.1" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred -0.05% / actual -5.38%</title></circle>
+<circle cx="209.5" cy="159.6" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred -0.04% / actual -1.01%</title></circle>
+<circle cx="209.5" cy="145.1" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0700.HK pred -0.04% / actual +0.51%</title></circle>
+<circle cx="203.2" cy="156.5" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>3690.HK pred -0.47% / actual -0.69%</title></circle>
+<circle cx="212.2" cy="192.0" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred +0.15% / actual -4.43%</title></circle>
+<circle cx="215.8" cy="183.2" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred +0.40% / actual -3.49%</title></circle>
+<circle cx="185.5" cy="130.7" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred -1.70% / actual +2.04%</title></circle>
+<circle cx="211.2" cy="148.5" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>1810.HK pred +0.08% / actual +0.16%</title></circle>
+<circle cx="209.1" cy="156.0" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred -0.06% / actual -0.64%</title></circle>
+<circle cx="210.0" cy="208.2" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>9988.HK pred -0.00% / actual -6.12%</title></circle>
+<circle cx="211.9" cy="172.8" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred +0.13% / actual -2.40%</title></circle>
+<circle cx="214.0" cy="171.6" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0700.HK pred +0.28% / actual -2.28%</title></circle>
+<circle cx="219.2" cy="130.5" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>1810.HK pred +0.64% / actual +2.05%</title></circle>
+<circle cx="205.2" cy="191.4" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>9988.HK pred -0.33% / actual -4.36%</title></circle>
+<circle cx="208.6" cy="152.0" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>1810.HK pred -0.10% / actual -0.22%</title></circle>
+<circle cx="210.6" cy="161.5" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred +0.04% / actual -1.21%</title></circle>
+<circle cx="210.6" cy="213.2" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred +0.04% / actual -6.65%</title></circle>
+<circle cx="209.2" cy="164.1" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>9988.HK pred -0.05% / actual -1.49%</title></circle>
+<circle cx="208.6" cy="132.5" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred -0.10% / actual +1.84%</title></circle>
+<circle cx="209.1" cy="158.9" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>9988.HK pred -0.06% / actual -0.93%</title></circle>
+<circle cx="211.4" cy="140.9" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>9988.HK pred +0.10% / actual +0.96%</title></circle>
+<circle cx="207.2" cy="136.4" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred -0.20% / actual +1.43%</title></circle>
+<circle cx="205.4" cy="168.1" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>9988.HK pred -0.32% / actual -1.91%</title></circle>
+<circle cx="207.1" cy="165.5" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>1810.HK pred -0.20% / actual -1.63%</title></circle>
+<circle cx="202.6" cy="172.3" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred -0.51% / actual -2.35%</title></circle>
+<circle cx="206.3" cy="131.4" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred -0.25% / actual +1.95%</title></circle>
+<circle cx="209.1" cy="163.9" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>3690.HK pred -0.07% / actual -1.47%</title></circle>
+<circle cx="207.2" cy="141.4" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred -0.19% / actual +0.90%</title></circle>
+<circle cx="205.5" cy="130.0" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0700.HK pred -0.31% / actual +2.11%</title></circle>
+<circle cx="205.0" cy="164.7" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>1810.HK pred -0.35% / actual -1.55%</title></circle>
+<circle cx="211.6" cy="153.8" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0005.HK pred +0.11% / actual -0.40%</title></circle>
+<circle cx="209.5" cy="147.5" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0005.HK pred -0.03% / actual +0.27%</title></circle>
+<circle cx="207.9" cy="131.4" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0005.HK pred -0.15% / actual +1.96%</title></circle>
+<circle cx="208.1" cy="145.0" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred -0.13% / actual +0.53%</title></circle>
+<circle cx="207.2" cy="165.3" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred -0.19% / actual -1.61%</title></circle>
+<circle cx="205.2" cy="121.5" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred -0.34% / actual +3.00%</title></circle>
+<circle cx="208.7" cy="149.4" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0005.HK pred -0.09% / actual +0.07%</title></circle>
+<circle cx="210.4" cy="57.7" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>1810.HK pred +0.02% / actual +9.72%</title></circle>
+<circle cx="209.3" cy="131.6" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0005.HK pred -0.05% / actual +1.93%</title></circle>
+<circle cx="209.7" cy="140.7" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0005.HK pred -0.02% / actual +0.98%</title></circle>
+<circle cx="209.1" cy="165.6" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred -0.06% / actual -1.64%</title></circle>
+<circle cx="211.4" cy="151.8" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0005.HK pred +0.10% / actual -0.19%</title></circle>
+<circle cx="209.1" cy="154.3" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>9988.HK pred -0.07% / actual -0.45%</title></circle>
+<circle cx="208.4" cy="107.9" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred -0.11% / actual +4.44%</title></circle>
+<circle cx="210.9" cy="132.8" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>3690.HK pred +0.07% / actual +1.81%</title></circle>
+<circle cx="216.3" cy="180.7" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred +0.44% / actual -3.24%</title></circle>
+<circle cx="206.0" cy="158.8" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>1810.HK pred -0.28% / actual -0.92%</title></circle>
+<circle cx="210.0" cy="164.0" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred -0.00% / actual -1.47%</title></circle>
+<circle cx="211.2" cy="136.4" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred +0.08% / actual +1.44%</title></circle>
+<circle cx="211.2" cy="113.2" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>1810.HK pred +0.08% / actual +3.88%</title></circle>
+<circle cx="206.5" cy="160.8" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>3690.HK pred -0.24% / actual -1.14%</title></circle>
+<circle cx="206.6" cy="216.9" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred -0.24% / actual -7.05%</title></circle>
+<circle cx="209.1" cy="129.9" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred -0.07% / actual +2.12%</title></circle>
+<circle cx="205.0" cy="157.6" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred -0.35% / actual -0.80%</title></circle>
+<circle cx="211.0" cy="163.2" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred +0.07% / actual -1.39%</title></circle>
+<circle cx="212.2" cy="190.7" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred +0.15% / actual -4.28%</title></circle>
+<circle cx="211.2" cy="171.7" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred +0.08% / actual -2.28%</title></circle>
+<circle cx="210.8" cy="151.5" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0005.HK pred +0.06% / actual -0.16%</title></circle>
+<circle cx="211.7" cy="150.0" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred +0.12% / actual +0.00%</title></circle>
+<circle cx="212.1" cy="156.8" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred +0.15% / actual -0.72%</title></circle>
+<circle cx="208.6" cy="182.7" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>1810.HK pred -0.10% / actual -3.44%</title></circle>
+<circle cx="208.9" cy="177.0" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>9988.HK pred -0.08% / actual -2.84%</title></circle>
+<circle cx="210.1" cy="152.4" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0005.HK pred +0.00% / actual -0.25%</title></circle>
+<circle cx="211.7" cy="167.3" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred +0.11% / actual -1.82%</title></circle>
+<circle cx="212.4" cy="130.7" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>3690.HK pred +0.17% / actual +2.03%</title></circle>
+<circle cx="208.5" cy="157.4" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred -0.10% / actual -0.78%</title></circle>
+<circle cx="202.8" cy="120.7" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred -0.50% / actual +3.09%</title></circle>
+<circle cx="198.1" cy="136.8" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred -0.83% / actual +1.39%</title></circle>
+<circle cx="207.6" cy="161.4" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>1810.HK pred -0.17% / actual -1.20%</title></circle>
+<circle cx="204.7" cy="144.7" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred -0.37% / actual +0.56%</title></circle>
+<circle cx="210.5" cy="117.1" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>3690.HK pred +0.04% / actual +3.47%</title></circle>
+<circle cx="210.4" cy="136.0" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>9988.HK pred +0.03% / actual +1.48%</title></circle>
+<circle cx="208.6" cy="118.8" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred -0.10% / actual +3.28%</title></circle>
+<circle cx="209.8" cy="141.0" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0700.HK pred -0.02% / actual +0.95%</title></circle>
+<circle cx="209.5" cy="150.0" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>9988.HK pred -0.03% / actual +0.00%</title></circle>
+<circle cx="209.7" cy="158.1" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred -0.02% / actual -0.86%</title></circle>
+<circle cx="210.2" cy="155.4" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0005.HK pred +0.01% / actual -0.57%</title></circle>
+<circle cx="210.4" cy="138.3" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred +0.03% / actual +1.23%</title></circle>
+<circle cx="210.5" cy="170.8" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0700.HK pred +0.04% / actual -2.19%</title></circle>
+<circle cx="206.9" cy="167.5" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>3690.HK pred -0.22% / actual -1.84%</title></circle>
+<circle cx="206.4" cy="175.1" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred -0.25% / actual -2.64%</title></circle>
+<circle cx="208.6" cy="160.9" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>1810.HK pred -0.10% / actual -1.14%</title></circle>
+<circle cx="203.1" cy="156.6" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>1810.HK pred -0.48% / actual -0.69%</title></circle>
+<circle cx="210.7" cy="147.8" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>1810.HK pred +0.05% / actual +0.23%</title></circle>
+<circle cx="208.7" cy="159.3" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>9988.HK pred -0.09% / actual -0.98%</title></circle>
+<circle cx="201.9" cy="130.8" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred -0.56% / actual +2.02%</title></circle>
+<circle cx="202.7" cy="150.0" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>1810.HK pred -0.51% / actual +0.00%</title></circle>
+<circle cx="208.7" cy="145.7" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred -0.09% / actual +0.45%</title></circle>
+<circle cx="211.0" cy="150.6" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0005.HK pred +0.07% / actual -0.07%</title></circle>
+<circle cx="208.9" cy="148.1" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0005.HK pred -0.08% / actual +0.20%</title></circle>
+<circle cx="210.0" cy="166.9" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred -0.00% / actual -1.77%</title></circle>
+<circle cx="209.8" cy="163.6" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred -0.01% / actual -1.43%</title></circle>
+<circle cx="209.4" cy="143.8" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0700.HK pred -0.04% / actual +0.66%</title></circle>
+<circle cx="209.5" cy="166.2" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred -0.03% / actual -1.71%</title></circle>
+<circle cx="212.8" cy="162.0" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0700.HK pred +0.19% / actual -1.26%</title></circle>
+<circle cx="211.0" cy="160.9" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred +0.07% / actual -1.14%</title></circle>
+<circle cx="182.8" cy="119.1" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred -1.89% / actual +3.25%</title></circle>
+<circle cx="210.7" cy="142.7" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred +0.05% / actual +0.77%</title></circle>
+<circle cx="196.3" cy="105.6" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred -0.95% / actual +4.68%</title></circle>
+<circle cx="209.9" cy="118.2" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred -0.01% / actual +3.35%</title></circle>
+<circle cx="210.8" cy="169.8" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred +0.06% / actual -2.08%</title></circle>
+<circle cx="207.6" cy="91.9" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred -0.17% / actual +6.12%</title></circle>
+<circle cx="203.9" cy="177.4" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>9988.HK pred -0.42% / actual -2.89%</title></circle>
+<circle cx="208.7" cy="134.5" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0005.HK pred -0.09% / actual +1.64%</title></circle>
+<circle cx="209.3" cy="172.6" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred -0.05% / actual -2.38%</title></circle>
+<circle cx="215.9" cy="147.4" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>3690.HK pred +0.41% / actual +0.28%</title></circle>
+<circle cx="208.3" cy="143.4" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred -0.12% / actual +0.70%</title></circle>
+<circle cx="208.8" cy="72.0" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred -0.08% / actual +8.21%</title></circle>
+<circle cx="208.1" cy="183.3" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>3690.HK pred -0.13% / actual -3.51%</title></circle>
+<circle cx="209.2" cy="168.4" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0700.HK pred -0.05% / actual -1.94%</title></circle>
+<circle cx="210.1" cy="134.6" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred +0.01% / actual +1.62%</title></circle>
+<circle cx="211.3" cy="156.6" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0700.HK pred +0.09% / actual -0.70%</title></circle>
+<circle cx="207.5" cy="83.2" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>9988.HK pred -0.17% / actual +7.03%</title></circle>
+<circle cx="208.1" cy="107.5" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred -0.13% / actual +4.47%</title></circle>
+<circle cx="209.8" cy="138.1" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred -0.01% / actual +1.26%</title></circle>
+<circle cx="213.9" cy="195.5" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0005.HK pred +0.27% / actual -4.79%</title></circle>
+<circle cx="211.9" cy="153.8" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>3690.HK pred +0.13% / actual -0.40%</title></circle>
+<circle cx="210.5" cy="140.6" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred +0.03% / actual +0.99%</title></circle>
+<circle cx="208.8" cy="154.4" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred -0.08% / actual -0.46%</title></circle>
+<circle cx="209.9" cy="140.1" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>0700.HK pred -0.01% / actual +1.04%</title></circle>
+<circle cx="209.8" cy="152.4" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred -0.02% / actual -0.25%</title></circle>
+<circle cx="211.9" cy="133.3" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>3690.HK pred +0.13% / actual +1.75%</title></circle>
+<circle cx="206.7" cy="181.7" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>0005.HK pred -0.23% / actual -3.34%</title></circle>
+<circle cx="209.6" cy="214.2" r="3.2" fill="#0aac23" fill-opacity="0.55"><title>9988.HK pred -0.02% / actual -6.76%</title></circle>
+<circle cx="203.8" cy="142.6" r="3.2" fill="#dc3c3d" fill-opacity="0.55"><title>1810.HK pred -0.43% / actual +0.77%</title></circle>
+<text x="210.0" y="294" class="axlab" text-anchor="middle">predicted next-day return</text>
+<text x="12" y="150.0" class="axlab" text-anchor="middle" transform="rotate(-90 12 150.0)">actual</text>
+<text x="386" y="24" class="axlab" text-anchor="end">dashed = perfect prediction</text></svg></div>
+
+<h2>Full data (table view)</h2>
+<div class="panel"><table><thead><tr><th>#</th><th>Ticker</th><th>Name</th>
+<th class="n">Price</th><th class="n">Mentions</th><th class="n">Sentiment</th><th>Label</th>
+<th class="n">Pred ret</th><th class="n">Pred close</th><th>Direction</th><th>Position</th>
+</tr></thead><tbody><tr><td>1</td><td>9988.HK</td><td>Alibaba Group</td><td class='n'>85.20</td><td class='n'>0</td><td class='n'>+0.083</td><td>Neutral</td><td class='n'>-0.01%</td><td class='n'>85.19</td><td>FLAT</td><td>NO POSITION (thin data)</td></tr><tr><td>2</td><td>1810.HK</td><td>Xiaomi Corporation</td><td class='n'>25.20</td><td class='n'>0</td><td class='n'>+0.083</td><td>Neutral</td><td class='n'>-0.66%</td><td class='n'>25.03</td><td>DOWN</td><td>NO POSITION (thin data)</td></tr><tr><td>3</td><td>0700.HK</td><td>Tencent Holdings</td><td class='n'>351.20</td><td class='n'>0</td><td class='n'>+0.069</td><td>Neutral</td><td class='n'>-0.08%</td><td class='n'>350.92</td><td>FLAT</td><td>NO POSITION (thin data)</td></tr><tr><td>4</td><td>3690.HK</td><td>Meituan</td><td class='n'>71.70</td><td class='n'>0</td><td class='n'>+0.015</td><td>Neutral</td><td class='n'>-0.22%</td><td class='n'>71.54</td><td>DOWN</td><td>NO POSITION (thin data)</td></tr><tr><td>5</td><td>0005.HK</td><td>HSBC Holdings</td><td class='n'>123.20</td><td class='n'>0</td><td class='n'>+0.000</td><td>Neutral</td><td class='n'>+0.02%</td><td class='n'>123.22</td><td>FLAT</td><td>NO POSITION (thin data)</td></tr></tbody></table></div>
+<p class="srcs">Social: LIHKG 財經台 + Futu/Moomoo Community via Apify · News: Exa · Prices: Yahoo Finance.
+Research output, not investment advice.</p>
+</div></body></html>

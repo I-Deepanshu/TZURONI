@@ -1,0 +1,7 @@
+apify_client==3.6.0
+exa-py==2.30.0
+numpy==2.5.5
+pandas==3.1.2
+python-dotenv==1.2.4
+scikit-learn==1.10.0
+yfinance==1.8.0
