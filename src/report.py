@@ -64,14 +64,14 @@ def _bar_sentiment(rows) -> str:
 
 def _spark(dates, closes, pred_close, ticker) -> str:
     w, h, pad = 300, 92, 10
-    xs = np.linspace(pad, w - pad - 26, len(closes))
+    xs = np.linspace(pad, w - pad - 52, len(closes))
     allv = list(closes) + [pred_close]
     lo, hi = min(allv), max(allv)
     rng = (hi - lo) or 1.0
     ys = [h - pad - (v - lo) / rng * (h - 2 * pad) for v in closes]
     pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in zip(xs, ys))
     py = h - pad - (pred_close - lo) / rng * (h - 2 * pad)
-    px = w - pad - 20
+    px = w - pad - 46          # leave room for the value label
     up = pred_close >= closes[-1]
     col = GOOD if up else CRIT
     return (f'<svg viewBox="0 0 {w} {h}" role="img" aria-label="{_esc(ticker)} close with n+1 forecast">'
@@ -89,7 +89,7 @@ def _scatter(oos) -> str:
     if oos is None or oos.empty:
         return "<p class='empty'>No out-of-sample predictions.</p>"
     d = oos.sample(min(400, len(oos)), random_state=0)
-    w, h, pad = 420, 300, 34
+    w, h, pad = 760, 470, 54
     a = float(max(d["target"].abs().max(), d["pred"].abs().max())) or 0.01
     sx = lambda v: pad + (v + a) / (2 * a) * (w - 2 * pad)
     sy = lambda v: h - pad - (v + a) / (2 * a) * (h - 2 * pad)
@@ -100,7 +100,7 @@ def _scatter(oos) -> str:
            f'stroke-width="1" stroke-dasharray="4 4"/>']
     for _, r in d.iterrows():
         hit = (r["pred"] > 0) == (r["target"] > 0)
-        out.append(f'<circle cx="{sx(r["pred"]):.1f}" cy="{sy(r["target"]):.1f}" r="3.2" '
+        out.append(f'<circle cx="{sx(r["pred"]):.1f}" cy="{sy(r["target"]):.1f}" r="4.4" '
                    f'fill="{GOOD if hit else CRIT}" fill-opacity="0.55">'
                    f'<title>{_esc(r["ticker"])} pred {r["pred"]*100:+.2f}% / actual '
                    f'{r["target"]*100:+.2f}%</title></circle>')
@@ -218,7 +218,8 @@ td.n{{text-align:right;font-variant-numeric:tabular-nums}}
 svg{{width:100%;height:auto;display:block}}
 .ylab{{font-size:11.5px;fill:var(--text-primary)}}
 .val{{font-size:11.5px;fill:var(--text-secondary);font-variant-numeric:tabular-nums}}
-.axlab{{font-size:11px;fill:var(--text-secondary)}}
+.axlab{{font-size:15px;fill:var(--text-secondary)}}
+.scatter{{max-width:620px;margin:0 auto}}
 .axis{{stroke:var(--axis);stroke-width:1}}
 .empty{{color:var(--text-secondary);font-size:12.5px;font-style:italic}}
 .note{{background:var(--surface-1);border-left:3px solid {WARN};border-radius:0 8px 8px 0;
@@ -246,7 +247,7 @@ scored on, so no future information leaks in. Next-day equity returns are close 
 random walk; a model that fails to beat the zero-return baseline is the expected,
 honest result rather than a bug.</div>
 <div class="panel"><div class="sub">Predicted vs actual next-day return — green = correct direction</div>
-{_scatter(oos)}</div>
+<div class="scatter">{_scatter(oos)}</div></div>
 
 <h2>Full data (table view)</h2>
 <div class="panel"><table><thead><tr><th>#</th><th>Ticker</th><th>Name</th>

@@ -164,9 +164,17 @@ Reported every run:
 | `mae_bps` vs `naive_mae_bps` | the only comparison that matters |
 | `ic` | correlation between predicted and actual next-day return |
 
-**Result: the model does not beat the zero-return baseline.** Directional
-accuracy sits near 47–48% and the information coefficient is slightly negative
-over ~645 out-of-sample ticker-days.
+**Result: the model does not beat the zero-return baseline.** Latest run:
+
+| | |
+|---|---|
+| OOS samples | 645 ticker-days (expanding walk-forward) |
+| Directional accuracy | 47.3% (50% = coin flip) |
+| MAE | 195 bps vs **192 bps** for the zero baseline |
+| Information coefficient | -0.124 |
+
+Social volume that run: **38 posts** across both sources and
+50 news articles.
 
 This is reported rather than hidden, because it is the honest outcome:
 
@@ -210,11 +218,36 @@ Documented so the choices are auditable rather than arbitrary:
 
 | Source | Outcome |
 |---|---|
-| **LIHKG** | ✅ Works. `api_v2/thread/search` needs `&type=thread`, otherwise 404 |
+| **LIHKG** | ✅ Works, with two caveats below |
 | **Futu/Moomoo** | ✅ Works, but client-rendered — needs Puppeteer. No public JSON API found |
 | **AAStocks** | ❌ The user comment board is gone; `forum.aastocks.com` does not resolve |
 | **ETNet** | ⚠️ Comment widgets exist on the quote page but are JS-driven with no discoverable endpoint; not ticker-specific enough |
 | **Telegram** | ❌ Searched ~30 plausible HK finance handles; the live ones (`bastillepost`, `chasingalpha`) are general news, not per-ticker |
+
+### LIHKG access notes (the two things that cost the most time)
+
+**1. Search is the wrong access path.** `api_v2/thread/search` needs `&type=thread`
+or it 404s — but even then it returns mostly *stale* threads: a search for 騰訊
+returned 23 hits with **zero** active in the last 10 days. Browsing the board
+directly (`api_v2/thread/category?cat_id=15`) returns 30 genuinely active 財經台
+threads per page, and is what the actor now does.
+
+**2. 財經台 is dominated by US stocks.** Of 120 active finance threads, only
+**one** had a HK blue chip in its title — the board's busiest threads are
+美股認真討論區, NVDA and SOXL. So dedicated per-stock threads yield very little,
+and most HK ticker signal comes from scanning *general* finance threads for
+keyword mentions. The actor does both.
+
+**3. Rate limiting is aggressive.** Sustained `api_v2` reads earn HTTP 429 on
+both Apify's datacenter proxy and the actor's direct IP, with the limit
+tightening across repeated runs. The actor throttles (2 s between reads) and
+backs off exponentially, but LIHKG volume per run varies widely — from ~230
+posts on a cold IP down to ~15 once limited. **This is the main constraint on
+social volume**, and the reason mention counts in the report are lower than the
+board's real activity would suggest. The robust fix is to issue these fetches
+from inside the Puppeteer page already open on `lihkg.com` (same-origin and
+cookie-bearing, which the board tolerates far better) or to use residential
+proxies, which the free Apify plan does not include.
 
 ---
 

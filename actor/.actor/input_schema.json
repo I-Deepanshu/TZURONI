@@ -8,7 +8,16 @@
       "type": "array",
       "description": "List of objects: {ticker, code, keywords[]} — e.g. {\"ticker\":\"0700.HK\",\"code\":\"00700\",\"keywords\":[\"騰訊\",\"0700\"]}",
       "editor": "json",
-      "prefill": [{"ticker": "0700.HK", "code": "00700", "keywords": ["騰訊", "0700"]}]
+      "prefill": [
+        {
+          "ticker": "0700.HK",
+          "code": "00700",
+          "keywords": [
+            "騰訊",
+            "0700"
+          ]
+        }
+      ]
     },
     "days": {
       "title": "Lookback days",
@@ -21,14 +30,37 @@
       "type": "array",
       "description": "Which social sources to scrape: lihkg, moomoo.",
       "editor": "stringList",
-      "default": ["lihkg", "moomoo"]
+      "default": [
+        "lihkg",
+        "moomoo"
+      ]
     },
     "maxThreadsPerTicker": {
       "title": "Max LIHKG threads per ticker",
       "type": "integer",
       "description": "Caps how many LIHKG threads are opened per ticker, to control compute cost.",
       "default": 8
+    },
+    "boardPages": {
+      "title": "財經台 board pages",
+      "type": "integer",
+      "description": "How many pages of the LIHKG finance board to list (30 threads per page).",
+      "default": 4
+    },
+    "maxGeneralThreads": {
+      "title": "Max general threads scanned",
+      "type": "integer",
+      "description": "General finance threads scanned for ticker mentions, busiest first.",
+      "default": 25
+    },
+    "reqDelayMs": {
+      "title": "Delay between LIHKG requests (ms)",
+      "type": "integer",
+      "description": "Politeness gap between LIHKG reads. Below ~1500ms the board starts returning 429.",
+      "default": 2000
     }
   },
-  "required": ["tickers"]
+  "required": [
+    "tickers"
+  ]
 }

@@ -15,6 +15,13 @@ PRICE_HISTORY_DAYS = 400    # enough bars for indicators + walk-forward folds
 ACTOR_SOCIAL = "aubergine_sandbar/hkex-social-sentiment-scraper"
 ACTOR_SOCIAL_ID = "VLtSD8ybSVMe1oCHW"
 MAX_THREADS_PER_TICKER = 8
+ACTOR_TIMEOUT_SECS = 900
+# LIHKG 財經台 is dominated by US-stock threads, so most HK blue-chip signal comes
+# from scanning general finance threads for ticker mentions rather than from
+# dedicated per-stock threads. Scan wide; the actor throttles to avoid 429s.
+LIHKG_BOARD_PAGES = 2
+LIHKG_MAX_GENERAL_THREADS = 20
+LIHKG_REQ_DELAY_MS = 2000
 
 # LIHKG 財經台 (finance board) category id.
 LIHKG_FINANCE_CAT = 15
