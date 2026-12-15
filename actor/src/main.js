@@ -17,6 +17,8 @@ const {
 
 const cutoff = Math.floor(Date.now() / 1000) - days * 86400;
 const LIHKG_FINANCE_CAT = 15;   // 財經台
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
+    + '(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 // Datacenter proxy (the free plan's group). RESIDENTIAL is paid-only and its
 // HTTP/2 handshake was failing against LIHKG, so HTTP/1.1 is forced below.
 const proxyConfiguration = await Actor.createProxyConfiguration();
@@ -72,12 +74,42 @@ const throttled = async (url) => { const r = await getJson(url); await sleep(req
 // Two kinds of signal are harvested:
 //   dedicated - thread TITLE names the asset ("騰訊700(第四十八回)"): keep every reply
 //   general   - any other finance thread: keep only replies that name the asset
-async function scrapeLihkg() {
+async function scrapeLihkg(browser) {
+    // Hitting api_v2 over plain HTTP (proxied or direct) earns a hard 429 within
+    // seconds: no cookies, no browser fingerprint. Running the same fetches from
+    // a real page on lihkg.com makes them same-origin and credentialed, which the
+    // board tolerates far better.
+    const page = await browser.newPage();
+    await page.setUserAgent(UA);
+    await page.goto(`https://lihkg.com/category/${LIHKG_FINANCE_CAT}`,
+        { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await sleep(4000);                       // let the session cookies settle
+
+    const api = async (path) => {
+        for (let attempt = 0; attempt < 3; attempt++) {
+            const j = await page.evaluate(async (pth) => {
+                try {
+                    const r = await fetch(pth, { headers: { accept: 'application/json' },
+                                                 credentials: 'include' });
+                    return r.ok ? await r.json() : { __status: r.status };
+                } catch (e) { return { __error: String(e) }; }
+            }, path);
+            if (j && !j.__status && !j.__error) return j;
+            const wait = 2000 * (attempt + 1);
+            log.warning(`LIHKG ${path} -> ${j?.__status ?? j?.__error}; retry in ${wait}ms`);
+            await sleep(wait);
+        }
+        return null;
+    };
+    const throttledApi = async (path) => {
+        const r = await api(path); await sleep(reqDelayMs); return r;
+    };
+
     const board = [];
-    for (let page = 1; page <= boardPages; page++) {
-        const j = await throttled(
-            `https://lihkg.com/api_v2/thread/category?cat_id=${LIHKG_FINANCE_CAT}&page=${page}&count=30`);
-        if (j === null) { log.warning(`board page ${page} failed; continuing`); continue; }
+    for (let pg = 1; pg <= boardPages; pg++) {
+        const j = await throttledApi(
+            `/api_v2/thread/category?cat_id=${LIHKG_FINANCE_CAT}&page=${pg}&count=30`);
+        if (j === null) { log.warning(`board page ${pg} failed; continuing`); continue; }
         const items = j?.response?.items ?? [];
         board.push(...items);
         if (!items.length) break;   // genuinely past the last page
@@ -110,8 +142,8 @@ async function scrapeLihkg() {
     for (const { th, ticker } of dedicated.slice(0, tickers.length * maxThreadsPerTicker)) {
         const last = Math.max(1, th.total_page ?? 1);
         for (const pg of new Set([last, Math.max(1, last - 1)])) {
-            const j = await throttled(
-                `https://lihkg.com/api_v2/thread/${th.thread_id}/page/${pg}?order=reply_time`);
+            const j = await throttledApi(
+                `/api_v2/thread/${th.thread_id}/page/${pg}?order=reply_time`);
             for (const p of (j?.response?.item_data ?? [])) {
                 const row = toPost(p, th, ticker);
                 if (row) out.push(row);
@@ -122,8 +154,8 @@ async function scrapeLihkg() {
     // --- general finance threads: only replies that name an asset
     for (const th of generalPick) {
         const last = Math.max(1, th.total_page ?? 1);
-        const j = await throttled(
-            `https://lihkg.com/api_v2/thread/${th.thread_id}/page/${last}?order=reply_time`);
+        const j = await throttledApi(
+            `/api_v2/thread/${th.thread_id}/page/${last}?order=reply_time`);
         for (const p of (j?.response?.item_data ?? [])) {
             const text = String(p.msg ?? '').replace(/<[^>]+>/g, ' ');
             const ticker = kwOf(text);
@@ -133,6 +165,7 @@ async function scrapeLihkg() {
         }
     }
 
+    await page.close().catch(() => {});
     log.info(`LIHKG: collected ${out.length} posts`);
     await Actor.pushData(out.splice(0));   // flush now; a Moomoo timeout must not lose these
 }
@@ -158,11 +191,7 @@ function toPost(p, th, ticker) {
 //   trailing bare numbers = engagement counts.
 // The feed is not ticker-pure (a Xiaomi post shows on Tencent's board), so the
 // $NAME (01810.HK)$ cashtag decides the ticker and the page is only a fallback.
-async function scrapeMoomoo() {
-    const browser = await puppeteer.launch({
-        headless: true,
-        args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'],
-    });
+async function scrapeMoomoo(browser) {
     const codeToTicker = new Map(tickers.map((t) => [String(t.code).replace(/^0+/, ''), t.ticker]));
     let total = 0;
 
@@ -171,8 +200,7 @@ async function scrapeMoomoo() {
         const page = await browser.newPage();
         const batch = [];
         try {
-            await page.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
-                + '(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36');
+            await page.setUserAgent(UA);
             // networkidle2 never settles on this SPA - it polls quotes forever.
             await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
             await page.waitForSelector('.nnq-list-item', { timeout: 30000 });
@@ -219,12 +247,19 @@ async function scrapeMoomoo() {
         }
         if (batch.length) { await Actor.pushData(batch); total += batch.length; }
     }
-    await browser.close().catch(() => {});
     log.info(`Moomoo: collected ${total} comments`);
 }
 
-if (sources.includes('lihkg')) await scrapeLihkg();
-if (sources.includes('moomoo')) await scrapeMoomoo();
+const browser = await puppeteer.launch({
+    headless: true,
+    args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'],
+});
+try {
+    if (sources.includes('lihkg')) await scrapeLihkg(browser);
+    if (sources.includes('moomoo')) await scrapeMoomoo(browser);
+} finally {
+    await browser.close().catch(() => {});
+}
 
 if (out.length) await Actor.pushData(out);   // anything not already flushed
 log.info('done');

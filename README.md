@@ -238,16 +238,30 @@ threads per page, and is what the actor now does.
 and most HK ticker signal comes from scanning *general* finance threads for
 keyword mentions. The actor does both.
 
-**3. Rate limiting is aggressive.** Sustained `api_v2` reads earn HTTP 429 on
-both Apify's datacenter proxy and the actor's direct IP, with the limit
-tightening across repeated runs. The actor throttles (2 s between reads) and
-backs off exponentially, but LIHKG volume per run varies widely — from ~230
-posts on a cold IP down to ~15 once limited. **This is the main constraint on
-social volume**, and the reason mention counts in the report are lower than the
-board's real activity would suggest. The robust fix is to issue these fetches
-from inside the Puppeteer page already open on `lihkg.com` (same-origin and
-cookie-bearing, which the board tolerates far better) or to use residential
-proxies, which the free Apify plan does not include.
+**3. Rate limiting is aggressive, and it is IP-based.** Sustained `api_v2` reads
+earn HTTP 429 on Apify's datacenter proxy *and* on the actor's direct IP, and the
+limit tightens across repeated runs: an early run collected ~230 posts, later
+runs on the same IP got ~15.
+
+I tested the obvious hypothesis — that the 429s were caused by cookieless,
+robotic-looking requests — by moving every LIHKG fetch *inside* the Puppeteer
+page already open on `lihkg.com`, so the calls are same-origin, credentialed and
+carry a real browser fingerprint. The result was **partial**:
+
+* **Board listing: fixed.** Over plain HTTP the `thread/category` call was being
+  429'd to zero threads; from inside the page it reliably returns 60+ active
+  threads.
+* **Per-thread reads: still limited.** `thread/{id}/page/{n}` keeps returning 429
+  at roughly the old rate, so post volume is still capped.
+
+So request *shape* explains the board failures, but the per-thread ceiling keys
+on IP reputation, which no amount of browser realism fixes.
+
+The code keeps the in-browser path (one shared browser for both sources is
+tidier anyway), but the honest conclusion is that **the real fix is residential
+proxies**, which the free Apify plan does not include — or simply running less
+often. This is the main constraint on social volume, and the reason mention
+counts in the report are lower than the board's real activity would suggest.
 
 ---
 
